@@ -1,0 +1,142 @@
+[
+  {
+    "id": "feature-001",
+    "title": "Password reset via email OTP",
+    "description": "User requests password reset and receives OTP via email for re-authentication before setting new password",
+    "acceptance_criteria": [
+      "OTP expires in 10 minutes",
+      "Invalid OTP rejected after 3 attempts",
+      "Email sent within 30 seconds",
+      "New password must meet complexity rules",
+      "Session invalidated after password change"
+    ],
+    "priority": "high",
+    "dependencies": ["email-service", "otp-generator", "cache-service"]
+  },
+  {
+    "id": "feature-002",
+    "title": "Two-Factor Authentication with App",
+    "description": "Enable users to secure accounts with authenticator app (TOTP) supporting Google Authenticator and similar",
+    "acceptance_criteria": [
+      "Generate QR code for app setup",
+      "Validate 6-digit TOTP tokens",
+      "Support backup codes",
+      "Allow fallback to SMS if app unavailable",
+      "Account locked after 5 failed attempts"
+    ],
+    "priority": "high",
+    "dependencies": ["totp-library", "qr-code-generator", "sms-service", "backup-code-service"]
+  },
+  {
+    "id": "feature-003",
+    "title": "User Profile Management",
+    "description": "Allow users to update profile information including name, email, phone, and profile picture",
+    "acceptance_criteria": [
+      "Email uniqueness validated across system",
+      "Phone number validated with pattern",
+      "Profile picture max 5MB, supported formats: jpeg, png, webp",
+      "Changes logged for audit trail",
+      "Confirmation email sent for email changes"
+    ],
+    "priority": "medium",
+    "dependencies": ["file-upload-service", "email-validation", "audit-logger"]
+  },
+  {
+    "id": "feature-004",
+    "title": "Session Management",
+    "description": "Manage user sessions with timeout, concurrent session limits, and activity tracking",
+    "acceptance_criteria": [
+      "Session timeout after 30 minutes of inactivity",
+      "Maximum 5 concurrent sessions per user",
+      "Automatic logout on suspicious activity",
+      "Session activity log visible to user",
+      "Device fingerprinting for anomaly detection"
+    ],
+    "priority": "high",
+    "dependencies": ["session-store", "activity-logger", "device-fingerprinting"]
+  },
+  {
+    "id": "feature-005",
+    "title": "Role-Based Access Control (RBAC)",
+    "description": "Implement granular permissions system with roles (Admin, Manager, User) and feature-level permissions",
+    "acceptance_criteria": [
+      "Admin has full system access",
+      "Manager can manage team resources",
+      "User has read-only or limited write access",
+      "Permission inheritance from roles",
+      "Audit trail for permission changes"
+    ],
+    "priority": "high",
+    "dependencies": ["permission-engine", "role-service", "audit-logger"]
+  },
+  {
+    "id": "feature-006",
+    "title": "API Rate Limiting",
+    "description": "Prevent API abuse with per-user and per-IP rate limiting, supporting multiple limit strategies",
+    "acceptance_criteria": [
+      "1000 requests per hour per user",
+      "5000 requests per hour per IP",
+      "Rate limit headers in response",
+      "429 status code when limit exceeded",
+      "Whitelist support for trusted IPs"
+    ],
+    "priority": "medium",
+    "dependencies": ["rate-limiter", "redis-cache", "ip-handler"]
+  },
+  {
+    "id": "feature-007",
+    "title": "Notification System",
+    "description": "Multi-channel notification delivery (Email, SMS, Push) with user preference management",
+    "acceptance_criteria": [
+      "Support Email, SMS, and Push notifications",
+      "User can customize notification preferences",
+      "Delivery status tracking",
+      "Retry mechanism for failed deliveries",
+      "Notification history viewable by user"
+    ],
+    "priority": "medium",
+    "dependencies": ["email-service", "sms-service", "push-service", "notification-queue"]
+  },
+  {
+    "id": "feature-008",
+    "title": "Data Export & Privacy",
+    "description": "Allow users to download their data in standard formats and request complete account deletion (GDPR compliance)",
+    "acceptance_criteria": [
+      "Export data as JSON or CSV",
+      "Include attachment history",
+      "Deletion process with 30-day recall period",
+      "GDPR compliance for EU users",
+      "Audit trail for data requests"
+    ],
+    "priority": "high",
+    "dependencies": ["export-service", "gdpr-service", "archive-storage"]
+  },
+  {
+    "id": "feature-009",
+    "title": "Search & Filtering",
+    "description": "Advanced search capabilities with filters, sorting, and pagination for large datasets",
+    "acceptance_criteria": [
+      "Full-text search across key fields",
+      "Filter by multiple criteria",
+      "Sort by relevance or date",
+      "Pagination with configurable page size",
+      "Search performance < 500ms for 10K+ records"
+    ],
+    "priority": "medium",
+    "dependencies": ["search-engine", "database-indexing", "cache-service"]
+  },
+  {
+    "id": "feature-010",
+    "title": "Audit Logging & Compliance",
+    "description": "Comprehensive audit trail for all system actions for compliance and debugging",
+    "acceptance_criteria": [
+      "All user actions logged with timestamp",
+      "Include user IP and device info",
+      "Tamper-proof log storage",
+      "Retention policy: 1 year minimum",
+      "Search and filter audit logs by date, user, action"
+    ],
+    "priority": "high",
+    "dependencies": ["audit-logger", "log-storage", "timestamp-service"]
+  }
+]

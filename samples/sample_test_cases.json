@@ -1,0 +1,369 @@
+[
+  {
+    "feature_id": "feature-001",
+    "feature_title": "Password reset via email OTP",
+    "test_cases": [
+      {
+        "id": "TC-001-001",
+        "title": "User successfully receives OTP via email",
+        "type": "UT",
+        "priority": "high",
+        "steps": [
+          "User enters email on reset page",
+          "System validates email exists",
+          "System generates 6-digit OTP",
+          "System sends email with OTP",
+          "User receives email within 30 seconds"
+        ],
+        "expected_result": "Email received with valid OTP",
+        "automation_hint": "Mock email service, verify OTP format"
+      },
+      {
+        "id": "TC-001-002",
+        "title": "OTP expires after 10 minutes",
+        "type": "IT",
+        "priority": "high",
+        "steps": [
+          "User receives OTP",
+          "Wait 10 minutes",
+          "User attempts to use expired OTP",
+          "System validates OTP"
+        ],
+        "expected_result": "OTP rejected as expired",
+        "automation_hint": "Use time-mocking, verify in cache"
+      },
+      {
+        "id": "TC-001-003",
+        "title": "Invalid OTP rejected after 3 attempts",
+        "type": "UT",
+        "priority": "high",
+        "steps": [
+          "User receives OTP",
+          "Attempt 1: Enter wrong OTP",
+          "Attempt 2: Enter wrong OTP",
+          "Attempt 3: Enter wrong OTP",
+          "System checks attempt counter"
+        ],
+        "expected_result": "Account locked, new OTP required",
+        "automation_hint": "Test attempt counter logic"
+      },
+      {
+        "id": "TC-001-004",
+        "title": "New password meets complexity requirements",
+        "type": "UT",
+        "priority": "medium",
+        "steps": [
+          "Enter valid OTP",
+          "Enter new password (weak)",
+          "System validates password",
+          "Retry with strong password"
+        ],
+        "expected_result": "Weak password rejected, strong accepted",
+        "automation_hint": "Regex validation for password"
+      },
+      {
+        "id": "TC-001-005",
+        "title": "Session invalidated after password change",
+        "type": "IT",
+        "priority": "high",
+        "steps": [
+          "User logged in with old password",
+          "User changes password",
+          "System invalidates all sessions",
+          "User attempts to use old session"
+        ],
+        "expected_result": "Old session rejected, re-login required",
+        "automation_hint": "Session token verification"
+      }
+    ]
+  },
+  {
+    "feature_id": "feature-002",
+    "feature_title": "Two-Factor Authentication with App",
+    "test_cases": [
+      {
+        "id": "TC-002-001",
+        "title": "QR code generated for app setup",
+        "type": "UT",
+        "priority": "high",
+        "steps": [
+          "User navigates to 2FA setup",
+          "System generates unique secret",
+          "System creates QR code",
+          "User scans with authenticator app"
+        ],
+        "expected_result": "QR code displayed, app receives secret",
+        "automation_hint": "QR code library integration test"
+      },
+      {
+        "id": "TC-002-002",
+        "title": "6-digit TOTP token validated",
+        "type": "UT",
+        "priority": "high",
+        "steps": [
+          "User opens authenticator app",
+          "App displays 6-digit code",
+          "User enters code during login",
+          "System validates TOTP"
+        ],
+        "expected_result": "TOTP accepted, user logged in",
+        "automation_hint": "TOTP time window testing (±30s)"
+      },
+      {
+        "id": "TC-002-003",
+        "title": "Backup codes generated and usable",
+        "type": "UT",
+        "priority": "high",
+        "steps": [
+          "Generate backup codes",
+          "User saves codes",
+          "Lose authenticator app",
+          "Use backup code to login"
+        ],
+        "expected_result": "Backup code works once, then consumed",
+        "automation_hint": "One-time use enforcement"
+      },
+      {
+        "id": "TC-002-004",
+        "title": "Account locked after 5 failed attempts",
+        "type": "UT",
+        "priority": "high",
+        "steps": [
+          "Attempt wrong TOTP (5 times)",
+          "System counts attempts",
+          "Check account status"
+        ],
+        "expected_result": "Account temporarily locked",
+        "automation_hint": "Lockout timer enforcement"
+      },
+      {
+        "id": "TC-002-005",
+        "title": "Fallback to SMS when app unavailable",
+        "type": "IT",
+        "priority": "medium",
+        "steps": [
+          "User forgot authenticator app",
+          "Request SMS fallback",
+          "Receive SMS with code",
+          "Enter code to login"
+        ],
+        "expected_result": "SMS code accepted, user logged in",
+        "automation_hint": "SMS service mock"
+      }
+    ]
+  },
+  {
+    "feature_id": "feature-003",
+    "feature_title": "User Profile Management",
+    "test_cases": [
+      {
+        "id": "TC-003-001",
+        "title": "Email uniqueness validation enforced",
+        "type": "UT",
+        "priority": "high",
+        "steps": [
+          "User1 has email@example.com",
+          "User2 attempts to use same email",
+          "System checks database"
+        ],
+        "expected_result": "Email rejected as already in use",
+        "automation_hint": "Database unique constraint"
+      },
+      {
+        "id": "TC-003-002",
+        "title": "Phone number validated with correct pattern",
+        "type": "UT",
+        "priority": "medium",
+        "steps": [
+          "Enter invalid phone (123)",
+          "Enter valid phone (+1-234-567-8900)",
+          "System validates both"
+        ],
+        "expected_result": "Invalid rejected, valid accepted",
+        "automation_hint": "Regex phone validation"
+      },
+      {
+        "id": "TC-003-003",
+        "title": "Profile picture upload with size/format limits",
+        "type": "IT",
+        "priority": "medium",
+        "steps": [
+          "Upload 10MB PNG file",
+          "Upload 2MB JPEG file",
+          "Upload 1MB BMP file",
+          "System validates all"
+        ],
+        "expected_result": "First rejected, second accepted, third rejected",
+        "automation_hint": "File upload validation"
+      },
+      {
+        "id": "TC-003-004",
+        "title": "Changes logged in audit trail",
+        "type": "IT",
+        "priority": "medium",
+        "steps": [
+          "User updates profile",
+          "Profile changed",
+          "Check audit log"
+        ],
+        "expected_result": "Audit log shows old and new values",
+        "automation_hint": "Audit logger integration"
+      },
+      {
+        "id": "TC-003-005",
+        "title": "Confirmation email sent for email changes",
+        "type": "IT",
+        "priority": "high",
+        "steps": [
+          "User changes email",
+          "Confirmation email sent",
+          "User clicks confirmation link",
+          "Email updated"
+        ],
+        "expected_result": "Email change confirmed and updated",
+        "automation_hint": "Email service mock"
+      }
+    ]
+  },
+  {
+    "feature_id": "feature-004",
+    "feature_title": "Session Management",
+    "test_cases": [
+      {
+        "id": "TC-004-001",
+        "title": "Session timeout after 30 minutes inactivity",
+        "type": "IT",
+        "priority": "high",
+        "steps": [
+          "User logs in",
+          "No activity for 30 minutes",
+          "User attempts action",
+          "System checks session"
+        ],
+        "expected_result": "Session expired, re-login required",
+        "automation_hint": "Time mocking, session store check"
+      },
+      {
+        "id": "TC-004-002",
+        "title": "Maximum 5 concurrent sessions enforced",
+        "type": "IT",
+        "priority": "high",
+        "steps": [
+          "Login from device 1-5 (6th attempt)",
+          "System counts sessions",
+          "Check session limit"
+        ],
+        "expected_result": "6th login rejected or oldest session terminated",
+        "automation_hint": "Session counter in database"
+      },
+      {
+        "id": "TC-004-003",
+        "title": "Automatic logout on suspicious activity",
+        "type": "UT",
+        "priority": "medium",
+        "steps": [
+          "Normal activity from known IP",
+          "Sudden activity from different country",
+          "System detects anomaly"
+        ],
+        "expected_result": "Session terminated, notification sent",
+        "automation_hint": "IP geolocation check"
+      },
+      {
+        "id": "TC-004-004",
+        "title": "Session activity log visible to user",
+        "type": "UT",
+        "priority": "medium",
+        "steps": [
+          "User performs various actions",
+          "View session history",
+          "Check device info and timestamps"
+        ],
+        "expected_result": "All activities logged and visible",
+        "automation_hint": "Session history database query"
+      },
+      {
+        "id": "TC-004-005",
+        "title": "Device fingerprinting for anomaly detection",
+        "type": "UT",
+        "priority": "medium",
+        "steps": [
+          "Normal login from device A",
+          "Unusual login from spoofed device B",
+          "System checks fingerprint"
+        ],
+        "expected_result": "Anomaly detected, extra verification triggered",
+        "automation_hint": "Device fingerprinting library"
+      }
+    ]
+  },
+  {
+    "feature_id": "feature-005",
+    "feature_title": "Role-Based Access Control",
+    "test_cases": [
+      {
+        "id": "TC-005-001",
+        "title": "Admin has full system access",
+        "type": "UT",
+        "priority": "high",
+        "steps": [
+          "Admin user attempts all operations",
+          "System checks role permissions"
+        ],
+        "expected_result": "All operations allowed",
+        "automation_hint": "Permission check mock"
+      },
+      {
+        "id": "TC-005-002",
+        "title": "Manager can manage team resources only",
+        "type": "UT",
+        "priority": "high",
+        "steps": [
+          "Manager attempts to manage own team",
+          "Manager attempts to access other teams"
+        ],
+        "expected_result": "Own team allowed, other teams denied",
+        "automation_hint": "Team membership check"
+      },
+      {
+        "id": "TC-005-003",
+        "title": "User has read-only or limited write",
+        "type": "UT",
+        "priority": "high",
+        "steps": [
+          "User reads resource",
+          "User attempts to modify resource"
+        ],
+        "expected_result": "Read allowed, modify denied",
+        "automation_hint": "Operation permission check"
+      },
+      {
+        "id": "TC-005-004",
+        "title": "Permission inheritance from roles",
+        "type": "UT",
+        "priority": "medium",
+        "steps": [
+          "Role has permission X",
+          "User assigned to role",
+          "User attempts operation X"
+        ],
+        "expected_result": "Permission inherited, operation allowed",
+        "automation_hint": "Role inheritance verification"
+      },
+      {
+        "id": "TC-005-005",
+        "title": "Audit trail for permission changes",
+        "type": "IT",
+        "priority": "medium",
+        "steps": [
+          "Admin changes user permissions",
+          "Check audit log",
+          "Verify who/what/when recorded"
+        ],
+        "expected_result": "Permission change logged completely",
+        "automation_hint": "Audit logger integration"
+      }
+    ]
+  }
+]
+

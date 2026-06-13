@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI QA Gatekeeper - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.95em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        select {
+            cursor: pointer;
+            background-color: white;
+        }
+
+        .test-cases-container {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .test-case {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .test-case:hover {
+            background: #f5f5f5;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .test-case-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .test-case-type {
+            display: inline-block;
+            font-size: 0.75em;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-top: 5px;
+            margin-right: 5px;
+        }
+
+        .test-case-type.UT {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .test-case-type.IT {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .add-test-btn {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+
+        .add-test-btn:hover {
+            background: #5568d3;
+            transform: scale(1.02);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .response.show {
+            display: block;
+        }
+
+        .response pre {
+            overflow-x: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        .response.error {
+            border-left-color: #ff6b6b;
+            background: #ffe0e0;
+        }
+
+        .response.success {
+            border-left-color: #51cf66;
+            background: #e7f5ee;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.9;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #51cf66;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 AI QA Gatekeeper</h1>
+            <p>Automated Test Blueprint Generation & PR Analysis</p>
+            <span class="status-badge" id="status">Connecting...</span>
+        </header>
+
+        <div class="content">
+            <!-- Generate Blueprint Card -->
+            <div class="card">
+                <h2><span class="icon">📋</span> Generate Test Blueprint</h2>
+                <form id="blueprintForm">
+                    <div class="form-group">
+                        <label for="sampleFeature">📚 Load Sample Feature</label>
+                        <select id="sampleFeature">
+                            <option value="">-- Select a Sample --</option>
+                            <option value="feature-001">Password Reset via Email OTP</option>
+                            <option value="feature-002">Two-Factor Authentication with App</option>
+                            <option value="feature-003">User Profile Management</option>
+                            <option value="feature-004">Session Management</option>
+                            <option value="feature-005">Role-Based Access Control (RBAC)</option>
+                            <option value="feature-006">API Rate Limiting</option>
+                            <option value="feature-007">Notification System</option>
+                            <option value="feature-008">Data Export & Privacy (GDPR)</option>
+                            <option value="feature-009">Search & Filtering</option>
+                            <option value="feature-010">Audit Logging & Compliance</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="title">Feature Title *</label>
+                        <input
+                            type="text"
+                            id="title"
+                            placeholder="e.g., User Authentication"
+                            value="Password Reset with OTP"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description * (Editable)</label>
+                        <textarea
+                            id="description"
+                            placeholder="Describe the feature in detail..."
+                            required
+                        >Implement password reset functionality with OTP verification. Users can request a reset, receive OTP via email, and set new password after verification.</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="criteria">Acceptance Criteria * (Editable)</label>
+                        <textarea
+                            id="criteria"
+                            placeholder="List acceptance criteria..."
+                            required
+                        >1. User receives OTP via email
+2. OTP expires after 10 minutes
+3. Maximum 3 attempts allowed
+4. New password must meet complexity rules
+5. Success notification sent to user</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📋 Generated Test Cases</label>
+                        <div class="test-cases-container" id="testCasesDisplay">
+                            <p style="color: #999; font-size: 0.9em;">Generate a blueprint to see test cases here</p>
+                        </div>
+                        <button type="button" class="add-test-btn" onclick="addNewTestCase()">+ Add New Test Case</button>
+                    </div>
+
+                    <button type="submit">Generate Blueprint</button>
+
+                    <div class="response" id="blueprintResponse"></div>
+                </form>
+            </div>
+
+            <!-- Analyze PR Card -->
+            <div class="card">
+                <h2><span class="icon">🔍</span> Analyze PR</h2>
+                <form id="prForm">
+                    <div class="form-group">
+                        <label for="samplePR">📚 Load Sample PR (Optional)</label>
+                        <select id="samplePR">
+                            <option value="">-- Select a Sample PR --</option>
+                            <option value="pr-001">PR: Password Reset OTP Implementation</option>
+                            <option value="pr-002">PR: Two-Factor Authentication</option>
+                            <option value="pr-003">PR: User Profile Management</option>
+                            <option value="pr-004">PR: Session Management & Activity Log</option>
+                            <option value="pr-005">PR: RBAC Permission Engine</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prTitle">PR Title * (Auto-filled, Editable)</label>
+                        <input
+                            type="text"
+                            id="prTitle"
+                            placeholder="e.g., Fix OTP validation"
+                            value="Fix: OTP validation in password reset"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prDesc">PR Description * (Auto-filled, Editable)</label>
+                        <textarea
+                            id="prDesc"
+                            placeholder="Describe the changes..."
+                            required
+                        >This PR fixes the OTP validation logic that was allowing expired OTPs. Also improves error messages for better UX.</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="diff">Code Diff * (Auto-filled, Editable)</label>
+                        <textarea
+                            id="diff"
+                            placeholder="Paste the git diff..."
+                            required
+                        >--- a/auth.py
++++ b/auth.py
+@@ -45,7 +45,7 @@
+ def validate_otp(otp, user_id):
+     stored_otp = cache.get(f'otp_{user_id}')
+-    if otp == stored_otp:
++    if otp == stored_otp and not is_expired(stored_otp):
+          return True
+      return False</textarea>
+                    </div>
+
+                    <button type="submit">Analyze PR</button>
+
+                    <div class="response" id="prResponse"></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3 id="blueprintCount">0</h3>
+                <p>Blueprints Generated</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="prCount">0</h3>
+                <p>PRs Analyzed</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="responseTime">-</h3>
+                <p>Avg Response Time</p>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>API Base URL: <code>http://127.0.0.1:8000/api</code></p>
+            <p style="margin-top: 10px; font-size: 0.9em;">💡 Try generating a blueprint first, then analyze a PR against it</p>
+        </footer>
+    </div>
+
+    <script>
+        // Sample Features Data
+        const sampleFeatures = {
+            'feature-001': {
+                title: 'Password reset via email OTP',
+                description: 'User requests password reset and receives OTP via email for re-authentication before setting new password',
+                criteria: 'OTP expires in 10 minutes\nInvalid OTP rejected after 3 attempts\nEmail sent within 30 seconds\nNew password must meet complexity rules\nSession invalidated after password change'
+            },
+            'feature-002': {
+                title: 'Two-Factor Authentication with App',
+                description: 'Enable users to secure accounts with authenticator app (TOTP) supporting Google Authenticator and similar',
+                criteria: 'Generate QR code for app setup\nValidate 6-digit TOTP tokens\nSupport backup codes\nAllow fallback to SMS if app unavailable\nAccount locked after 5 failed attempts'
+            },
+            'feature-003': {
+                title: 'User Profile Management',
+                description: 'Allow users to update profile information including name, email, phone, and profile picture',
+                criteria: 'Email uniqueness validated across system\nPhone number validated with pattern\nProfile picture max 5MB, supported formats: jpeg, png, webp\nChanges logged for audit trail\nConfirmation email sent for email changes'
+            },
+            'feature-004': {
+                title: 'Session Management',
+                description: 'Manage user sessions with timeout, concurrent session limits, and activity tracking',
+                criteria: 'Session timeout after 30 minutes of inactivity\nMaximum 5 concurrent sessions per user\nAutomatic logout on suspicious activity\nSession activity log visible to user\nDevice fingerprinting for anomaly detection'
+            },
+            'feature-005': {
+                title: 'Role-Based Access Control (RBAC)',
+                description: 'Implement granular permissions system with roles (Admin, Manager, User) and feature-level permissions',
+                criteria: 'Admin has full system access\nManager can manage team resources\nUser has read-only or limited write access\nPermission inheritance from roles\nAudit trail for permission changes'
+            },
+            'feature-006': {
+                title: 'API Rate Limiting',
+                description: 'Prevent API abuse with per-user and per-IP rate limiting, supporting multiple limit strategies',
+                criteria: '1000 requests per hour per user\n5000 requests per hour per IP\nRate limit headers in response\n429 status code when limit exceeded\nWhitelist support for trusted IPs'
+            },
+            'feature-007': {
+                title: 'Notification System',
+                description: 'Multi-channel notification delivery (Email, SMS, Push) with user preference management',
+                criteria: 'Support Email, SMS, and Push notifications\nUser can customize notification preferences\nDelivery status tracking\nRetry mechanism for failed deliveries\nNotification history viewable by user'
+            },
+            'feature-008': {
+                title: 'Data Export & Privacy (GDPR)',
+                description: 'Allow users to download their data in standard formats and request complete account deletion',
+                criteria: 'Export data as JSON or CSV\nInclude attachment history\nDeletion process with 30-day recall period\nGDPR compliance for EU users\nAudit trail for data requests'
+            },
+            'feature-009': {
+                title: 'Search & Filtering',
+                description: 'Advanced search capabilities with filters, sorting, and pagination for large datasets',
+                criteria: 'Full-text search across key fields\nFilter by multiple criteria\nSort by relevance or date\nPagination with configurable page size\nSearch performance < 500ms for 10K+ records'
+            },
+            'feature-010': {
+                title: 'Audit Logging & Compliance',
+                description: 'Comprehensive audit trail for all system actions for compliance and debugging',
+                criteria: 'All user actions logged with timestamp\nInclude user IP and device info\nTamper-proof log storage\nRetention policy: 1 year minimum\nSearch and filter audit logs by date, user, action'
+            }
+        };
+
+        // Sample PR Data
+        const samplePRs = {
+            'pr-001': {
+                title: 'feat: implement password reset with OTP',
+                description: 'Added OTP-based password reset functionality with email delivery and validation. Implements 10-minute expiry and 3-attempt lockout.',
+                diff: `diff --git a/auth/password_reset.py b/auth/password_reset.py
+new file mode 100644
+index 0000000..abc1234
+--- /dev/null
++++ b/auth/password_reset.py
+@@ -0,0 +1,50 @@
++import random
++import string
++from datetime import datetime, timedelta
++from email_service import send_email
++from cache_service import cache
++
++def generate_otp():
++    """Generate 6-digit OTP"""
++    return ''.join(random.choices(string.digits, k=6))
++
++def request_password_reset(email):
++    """Request password reset for user email"""
++    user = User.query.filter_by(email=email).first()
++    if not user:
++        return False
++
++    otp = generate_otp()
++    cache.set(f"otp_{user.id}", otp, ttl=600)  # 10 minutes
++    send_email(email, "Reset Password", f"Your OTP: {otp}")
++    return True
++
++def verify_otp(user_id, otp, new_password):
++    """Verify OTP and update password"""
++    cached_otp = cache.get(f"otp_{user_id}")
++    if not cached_otp or cached_otp != otp:
++        return False
++    user = User.query.get(user_id)
++    user.set_password(new_password)
++    user.save()
++    return True`
+            },
+            'pr-002': {
+                title: 'feat: add two-factor authentication support',
+                description: 'Implemented TOTP-based 2FA with QR code setup, backup codes, and SMS fallback. Supports Google Authenticator.',
+                diff: `diff --git a/auth/totp_service.py b/auth/totp_service.py
+new file mode 100644
+index 0000000..def5678
+--- /dev/null
++++ b/auth/totp_service.py
+@@ -0,0 +1,60 @@
++import pyotp
++import qrcode
++from io import BytesIO
++import base64
++
++def setup_totp(user_id):
++    """Generate TOTP secret and QR code for user"""
++    secret = pyotp.random_base32()
++    totp = pyotp.TOTP(secret)
++
++    qr = qrcode.QRCode()
++    qr.add_data(totp.provisioning_uri(name=user_id, issuer_name='AppName'))
++    qr.make()
++
++    img = qr.make_image()
++    img_bytes = BytesIO()
++    img.save(img_bytes)
++    qr_code_base64 = base64.b64encode(img_bytes.getvalue()).decode()
++
++    return {
++        'secret': secret,
++        'qr_code': qr_code_base64,
++        'backup_codes': generate_backup_codes(user_id)
++    }
++
++def verify_totp(secret, token):
++    """Verify TOTP token within ±30 second window"""
++    totp = pyotp.TOTP(secret)
++    return totp.verify(token, valid_window=1)`
+            },
+            'pr-003': {
+                title: 'feat: implement user profile management',
+                description: 'Added user profile update functionality with email uniqueness validation, profile picture upload, and audit logging.',
+                diff: `diff --git a/user/profile.py b/user/profile.py
+new file mode 100644
+index 0000000..ghi9012
+--- /dev/null
++++ b/user/profile.py
+@@ -0,0 +1,45 @@
++import re
++from werkzeug.utils import secure_filename
++from audit_logger import log_change
++
++ALLOWED_EXTENSIONS = {'jpg', 'jpeg', 'png', 'webp'}
++MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
++
++def update_profile(user_id, data, file=None):
++    """Update user profile with validation"""
++    user = User.query.get(user_id)
++    old_values = {k: getattr(user, k) for k in data.keys()}
++
++    # Email validation
++    if 'email' in data:
++        if not validate_email(data['email']):
++            raise ValueError("Invalid email format")
++        if User.query.filter_by(email=data['email']).count() > 0:
++            raise ValueError("Email already in use")
++
++    # Profile picture upload
++    if file:
++        if file.size > MAX_FILE_SIZE:
++            raise ValueError("File too large")
++        if not file.filename.split('.')[-1].lower() in ALLOWED_EXTENSIONS:
++            raise ValueError("Unsupported file format")`
+            },
+            'pr-004': {
+                title: 'feat: add comprehensive session management',
+                description: 'Implemented session timeout, concurrent session limits, device fingerprinting, and activity logging for better security.',
+                diff: `diff --git a/auth/session_manager.py b/auth/session_manager.py
+new file mode 100644
+index 0000000..jkl3456
+--- /dev/null
++++ b/auth/session_manager.py
+@@ -0,0 +1,60 @@
++from datetime import datetime, timedelta
++from device_fingerprint import get_fingerprint
++from anomaly_detector import detect_anomaly
++
++class SessionManager:
++    MAX_SESSIONS = 5
++    SESSION_TIMEOUT = timedelta(minutes=30)
++
++    def create_session(self, user_id, request):
++        """Create new session with device fingerprint"""
++        # Check concurrent sessions
++        sessions = Session.query.filter_by(user_id=user_id).all()
++        if len(sessions) >= self.MAX_SESSIONS:
++            sessions[0].delete()  # Remove oldest
++
++        fingerprint = get_fingerprint(request)
++        session = Session(
++            user_id=user_id,
++            token=generate_token(),
++            device_fingerprint=fingerprint,
++            ip_address=request.remote_addr,
++            created_at=datetime.utcnow(),
++            last_activity=datetime.utcnow()
++        )
++        session.save()
++        return session.token`
+            },
+            'pr-005': {
+                title: 'feat: implement RBAC permission engine',
+                description: 'Added role-based access control with admin, manager, and user roles. Includes permission inheritance and audit trail.',
+                diff: `diff --git a/authorization/rbac.py b/authorization/rbac.py
+new file mode 100644
+index 0000000..mno7890
+--- /dev/null
++++ b/authorization/rbac.py
+@@ -0,0 +1,50 @@
++from enum import Enum
++from audit_logger import log_action
++
++class Role(Enum):
++    ADMIN = "admin"
++    MANAGER = "manager"
++    USER = "user"
++
++class PermissionEngine:
++    PERMISSIONS = {
++        Role.ADMIN: ["*"],  # Full access
++        Role.MANAGER: ["read", "write:team", "manage:team"],
++        Role.USER: ["read", "write:own"],
++    }
++
++    def check_permission(self, user, resource, action):
++        """Check if user has permission"""
++        user_role = user.role
++        allowed = self.PERMISSIONS.get(user_role, [])
++
++        if "*" in allowed:
++            return True
++
++        if action == "read":
++            return "read" in allowed
++
++        if action.startswith("write"):
++            return any(p.startswith("write") for p in allowed)
++
++        return False`
+            }
+        };
+
+        let stats = {
+            blueprints: 0,
+            prs: 0,
+            times: [],
+            testCases: []
+        };
+
+        let generatedBlueprint = null;
+
+        // Load Sample Feature
+        document.getElementById('sampleFeature').addEventListener('change', function() {
+            const featureId = this.value;
+            if (featureId && sampleFeatures[featureId]) {
+                const feature = sampleFeatures[featureId];
+                document.getElementById('title').value = feature.title;
+                document.getElementById('description').value = feature.description;
+                document.getElementById('criteria').value = feature.criteria;
+            }
+        });
+
+        // Load Sample PR
+        document.getElementById('samplePR').addEventListener('change', function() {
+            const prId = this.value;
+            if (prId && samplePRs[prId]) {
+                const pr = samplePRs[prId];
+                document.getElementById('prTitle').value = pr.title;
+                document.getElementById('prDesc').value = pr.description;
+                document.getElementById('diff').value = pr.diff;
+            }
+        });
+
+        // Auto-populate PR fields when blueprint is generated
+        function autopopulatePRFields() {
+            if (!generatedBlueprint) return;
+
+            const featureTitle = document.getElementById('title').value;
+            const testCount = generatedBlueprint.tests ? generatedBlueprint.tests.length : 0;
+
+            // Auto-populate PR title based on generated tests
+            const prTitle = `feat: implement ${featureTitle.toLowerCase()} with comprehensive testing`;
+            document.getElementById('prTitle').value = prTitle;
+
+            // Auto-populate PR description
+            const testsSummary = generatedBlueprint.tests
+                ? generatedBlueprint.tests.map(t => `- ${t.title}`).join('\n')
+                : '';
+            const prDesc = `This PR implements ${featureTitle} with ${testCount} test cases covering critical functionality.\n\nTest Coverage:\n${testsSummary}\n\nAll requirements from the blueprint have been addressed.`;
+            document.getElementById('prDesc').value = prDesc;
+
+            // Auto-populate Code Diff with realistic implementation header
+            const moduleName = featureTitle.toLowerCase().replace(/\s+/g, '_');
+            const diff = `diff --git a/modules/${moduleName}.py b/modules/${moduleName}.py
+new file mode 100644
+index 0000000..abc1234
+--- /dev/null
++++ b/modules/${moduleName}.py
+@@ -0,0 +1,${20 + testCount * 5} @@
++"""
++${featureTitle} Implementation
++
++Generated based on blueprint with ${testCount} test cases
++"""
++
++class ${featureTitle.replace(/\s+/g, '')}:
++    def __init__(self):
++        self.tests_required = ${testCount}
++
++    def validate_requirements(self):
++        """Validate all ${testCount} test requirements"""
++        requirements = [
+${generatedBlueprint.tests ? generatedBlueprint.tests.map((t, i) => `            {
+                'id': '${t.id}',
+                'title': '${t.title}',
+                'type': '${t.type}',
+                'priority': '${t.priority}'
+            },`).join('\n') : ''}
++        ]
++        return requirements`;
+
+            document.getElementById('diff').value = diff;
+        }
+
+
+        // Check API Status
+        async function checkApiStatus() {
+            try {
+                const response = await fetch('http://127.0.0.1:8000/docs');
+                if (response.ok) {
+                    document.getElementById('status').textContent = '✓ Connected';
+                    document.getElementById('status').style.background = '#51cf66';
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (error) {
+                document.getElementById('status').textContent = '✗ Offline';
+                document.getElementById('status').style.background = '#ff6b6b';
+            }
+        }
+
+        // Display Test Cases
+        function displayTestCases(tests) {
+            const container = document.getElementById('testCasesDisplay');
+            if (!tests || tests.length === 0) {
+                container.innerHTML = '<p style="color: #999; font-size: 0.9em;">No test cases generated</p>';
+                return;
+            }
+
+            let html = '';
+            tests.forEach((test, index) => {
+                const typeClass = test.type === 'UT' ? 'UT' : 'IT';
+                html += `
+                    <div class="test-case" onclick="editTestCase(${index})">
+                        <div class="test-case-title">${test.title || 'Untitled Test'}</div>
+                        <div>
+                            <span class="test-case-type ${typeClass}">${test.type}</span>
+                            <span style="font-size: 0.75em; color: #666;">Priority: ${test.priority || 'N/A'}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            stats.testCases = tests;
+        }
+
+        // Add New Test Case
+        function addNewTestCase() {
+            if (!generatedBlueprint) {
+                alert('⚠️ Generate a blueprint first to add test cases');
+                return;
+            }
+
+            const newTest = {
+                id: `TC-NEW-${Date.now()}`,
+                title: 'New Test Case',
+                type: 'UT',
+                priority: 'medium',
+                steps: ['Step 1', 'Step 2'],
+                expected_result: 'Expected behavior',
+                automation_hint: 'Test automation hint'
+            };
+
+            const tests = generatedBlueprint.tests || [];
+            tests.push(newTest);
+            generatedBlueprint.tests = tests;
+
+            displayTestCases(tests);
+            alert('✅ New test case added! (Not saved - generate again to persist)');
+        }
+
+        // Edit Test Case
+        function editTestCase(index) {
+            const test = stats.testCases[index];
+            const newTitle = prompt('Edit test case title:', test.title);
+            if (newTitle !== null) {
+                test.title = newTitle;
+                displayTestCases(stats.testCases);
+            }
+        }
+
+        // Handle Blueprint Generation
+        document.getElementById('blueprintForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const startTime = Date.now();
+
+            const data = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                acceptance_criteria: document.getElementById('criteria').value
+            };
+
+            const button = e.target.querySelector('button[type="submit"]');
+            const originalText = button.textContent;
+            button.innerHTML = 'Generating... <span class="loading"></span>';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/generate-blueprint', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                generatedBlueprint = result;
+
+                const responseDiv = document.getElementById('blueprintResponse');
+                responseDiv.className = 'response show success';
+                responseDiv.innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+
+                // Display test cases
+                displayTestCases(result.tests);
+
+                stats.blueprints++;
+                stats.times.push(Date.now() - startTime);
+                updateStats();
+            } catch (error) {
+                const responseDiv = document.getElementById('blueprintResponse');
+                responseDiv.className = 'response show error';
+                responseDiv.innerHTML = `<pre>Error: ${error.message}</pre>`;
+            } finally {
+                button.textContent = originalText;
+                button.disabled = false;
+            }
+        });
+
+        // Handle PR Analysis
+        document.getElementById('prForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const startTime = Date.now();
+
+            if (!generatedBlueprint) {
+                alert('⚠️ Please generate a blueprint first!');
+                return;
+            }
+
+            const data = {
+                pr_title: document.getElementById('prTitle').value,
+                pr_description: document.getElementById('prDesc').value,
+                diff: document.getElementById('diff').value,
+                blueprint: generatedBlueprint
+            };
+
+            const button = e.target.querySelector('button[type="submit"]');
+            const originalText = button.textContent;
+            button.innerHTML = 'Analyzing... <span class="loading"></span>';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/analyze-pr', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                const responseDiv = document.getElementById('prResponse');
+                responseDiv.className = 'response show success';
+                responseDiv.innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+
+                stats.prs++;
+                stats.times.push(Date.now() - startTime);
+                updateStats();
+            } catch (error) {
+                const responseDiv = document.getElementById('prResponse');
+                responseDiv.className = 'response show error';
+                responseDiv.innerHTML = `<pre>Error: ${error.message}</pre>`;
+            } finally {
+                button.textContent = originalText;
+                button.disabled = false;
+            }
+        });
+
+        // Update Statistics
+        function updateStats() {
+            document.getElementById('blueprintCount').textContent = stats.blueprints;
+            document.getElementById('prCount').textContent = stats.prs;
+
+            if (stats.times.length > 0) {
+                const avgTime = Math.round(stats.times.reduce((a, b) => a + b, 0) / stats.times.length);
+                document.getElementById('responseTime').textContent = avgTime + 'ms';
+            }
+        }
+
+        // Initialize
+        checkApiStatus();
+        setInterval(checkApiStatus, 5000);
+    </script>
+</body>
+</html>
+

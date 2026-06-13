@@ -1,0 +1,341 @@
+######################################
+# SAMPLE 1: Password Reset OTP Feature
+######################################
+
+diff --git a/auth/password_reset.py b/auth/password_reset.py
+new file mode 100644
+index 0000000..abc1234
+--- /dev/null
++++ b/auth/password_reset.py
+@@ -0,0 +1,50 @@
++import random
++import string
++from datetime import datetime, timedelta
++from email_service import send_email
++from cache_service import cache
++
++def generate_otp():
++    """Generate 6-digit OTP"""
++    return ''.join(random.choices(string.digits, k=6))
++
++def request_password_reset(email):
++    """Request password reset for user email"""
++    user = User.query.filter_by(email=email).first()
++    if not user:
++        return False
++
++    otp = generate_otp()
++    cache.set(f"otp_{user.id}", otp, ttl=600)  # 10 minutes
++    send_email(email, "Reset Password", f"Your OTP: {otp}")
++    return True
++
++def verify_otp(user_id, otp, new_password):
++    """Verify OTP and update password"""
++    cached_otp = cache.get(f"otp_{user_id}")
++
++    if not cached_otp or cached_otp != otp:
++        attempts = cache.get(f"attempts_{user_id}") or 0
++        if attempts >= 3:
++            return False  # Locked
++        cache.set(f"attempts_{user_id}", attempts + 1, ttl=600)
++        return False
++
++    if not validate_password_strength(new_password):
++        return False
++
++    user = User.query.get(user_id)
++    user.set_password(new_password)
++    user.save()
++
++    # Invalidate all sessions
++    invalidate_user_sessions(user_id)
++    cache.delete(f"otp_{user_id}")
++    cache.delete(f"attempts_{user_id}")
++    return True
+
+diff --git a/requirements.txt b/requirements.txt
+index old..new 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -5,6 +5,7 @@
+ pydantic==2.13.4
+ openai==2.41.1
+ python-dotenv==1.2.2
++python-otp==2.8.0
+ pytest==9.0.3
+ httpx==0.28.1
+ pytest-asyncio==1.4.0
+
+######################################
+# SAMPLE 2: Two-Factor Authentication
+######################################
+
+diff --git a/auth/totp_service.py b/auth/totp_service.py
+new file mode 100644
+index 0000000..def5678
+--- /dev/null
++++ b/auth/totp_service.py
+@@ -0,0 +1,60 @@
++import pyotp
++import qrcode
++from io import BytesIO
++import base64
++
++def setup_totp(user_id):
++    """Generate TOTP secret and QR code for user"""
++    secret = pyotp.random_base32()
++    totp = pyotp.TOTP(secret)
++
++    qr = qrcode.QRCode()
++    qr.add_data(totp.provisioning_uri(name=user_id, issuer_name='AppName'))
++    qr.make()
++
++    img = qr.make_image()
++    img_bytes = BytesIO()
++    img.save(img_bytes)
++    qr_code_base64 = base64.b64encode(img_bytes.getvalue()).decode()
++
++    return {
++        'secret': secret,
++        'qr_code': qr_code_base64,
++        'backup_codes': generate_backup_codes(user_id)
++    }
++
++def verify_totp(secret, token):
++    """Verify TOTP token within ±30 second window"""
++    totp = pyotp.TOTP(secret)
++    return totp.verify(token, valid_window=1)
++
++def generate_backup_codes(user_id, count=10):
++    """Generate backup codes"""
++    codes = [
++        ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
++        for _ in range(count)
++    ]
++    # Store hashed codes in database
++    for code in codes:
++        BackupCode.create(user_id=user_id, code_hash=hash(code))
++    return codes
+
+diff --git a/requirements.txt b/requirements.txt
+index new..newer 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -6,6 +6,8 @@
+ openai==2.41.1
+ python-dotenv==1.2.2
+ python-otp==2.8.0
++pyotp==2.9.0
++qrcode==7.4.2
+ pytest==9.0.3
+ httpx==0.28.1
+ pytest-asyncio==1.4.0
+
+######################################
+# SAMPLE 3: User Profile Management
+######################################
+
+diff --git a/user/profile.py b/user/profile.py
+new file mode 100644
+index 0000000..ghi9012
+--- /dev/null
++++ b/user/profile.py
+@@ -0,0 +1,45 @@
++import re
++from werkzeug.utils import secure_filename
++from audit_logger import log_change
++
++ALLOWED_EXTENSIONS = {'jpg', 'jpeg', 'png', 'webp'}
++MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
++
++def update_profile(user_id, data, file=None):
++    """Update user profile with validation"""
++    user = User.query.get(user_id)
++    old_values = {k: getattr(user, k) for k in data.keys()}
++
++    # Email validation
++    if 'email' in data:
++        if not validate_email(data['email']):
++            raise ValueError("Invalid email format")
++        if User.query.filter_by(email=data['email']).count() > 0:
++            raise ValueError("Email already in use")
++        send_confirmation_email(data['email'])
++
++    # Phone validation
++    if 'phone' in data:
++        if not validate_phone(data['phone']):
++            raise ValueError("Invalid phone format")
++
++    # Profile picture upload
++    if file:
++        if file.size > MAX_FILE_SIZE:
++            raise ValueError("File too large")
++        if not file.filename.split('.')[-1].lower() in ALLOWED_EXTENSIONS:
++            raise ValueError("Unsupported file format")
++
++        filename = secure_filename(file.filename)
++        file.save(f"uploads/{user_id}/{filename}")
++        data['profile_picture'] = f"/uploads/{user_id}/{filename}"
++
++    # Update and log changes
++    for key, value in data.items():
++        setattr(user, key, value)
++
++    log_change(user_id, 'profile_update', old_values, data)
++    user.save()
++    return True
+
+diff --git a/requirements.txt b/requirements.txt
+index newer..newest 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -10,6 +10,7 @@
+ pyotp==2.9.0
+ qrcode==7.4.2
++werkzeug==3.0.0
+ pytest==9.0.3
+ httpx==0.28.1
+ pytest-asyncio==1.4.0
+
+######################################
+# SAMPLE 4: Session Management
+######################################
+
+diff --git a/auth/session_manager.py b/auth/session_manager.py
+new file mode 100644
+index 0000000..jkl3456
+--- /dev/null
++++ b/auth/session_manager.py
+@@ -0,0 +1,60 @@
++from datetime import datetime, timedelta
++from device_fingerprint import get_fingerprint
++from anomaly_detector import detect_anomaly
++
++class SessionManager:
++    MAX_SESSIONS = 5
++    SESSION_TIMEOUT = timedelta(minutes=30)
++
++    def create_session(self, user_id, request):
++        """Create new session with device fingerprint"""
++        # Check concurrent sessions
++        sessions = Session.query.filter_by(user_id=user_id).all()
++        if len(sessions) >= self.MAX_SESSIONS:
++            sessions[0].delete()  # Remove oldest
++
++        fingerprint = get_fingerprint(request)
++        session = Session(
++            user_id=user_id,
++            token=generate_token(),
++            device_fingerprint=fingerprint,
++            ip_address=request.remote_addr,
++            created_at=datetime.utcnow(),
++            last_activity=datetime.utcnow()
++        )
++        session.save()
++        return session.token
++
++    def validate_session(self, token, request):
++        """Validate session with anomaly detection"""
++        session = Session.query.filter_by(token=token).first()
++        if not session:
++            return False
++
++        # Check timeout
++        if datetime.utcnow() - session.last_activity > self.SESSION_TIMEOUT:
++            session.delete()
++            return False
++
++        # Check anomaly
++        if detect_anomaly(session, request):
++            session.delete()
++            notify_user("Suspicious activity detected")
++            return False
++
++        session.last_activity = datetime.utcnow()
++        session.save()
++        return True
++
++    def get_activity_log(self, user_id):
++        """Get user's session activity history"""
++        sessions = Session.query.filter_by(user_id=user_id).all()
++        return [{
++            'device': session.device_fingerprint,
++            'ip': session.ip_address,
++            'created': session.created_at,
++            'last_activity': session.last_activity
++        } for session in sessions]
+
+diff --git a/requirements.txt b/requirements.txt
+@@ -12,6 +12,7 @@
+ qrcode==7.4.2
+ werkzeug==3.0.0
++ua-parser==0.16.1
+ pytest==9.0.3
+ httpx==0.28.1
+ pytest-asyncio==1.4.0
+
+######################################
+# SAMPLE 5: RBAC Implementation
+######################################
+
+diff --git a/authorization/rbac.py b/authorization/rbac.py
+new file mode 100644
+index 0000000..mno7890
+--- /dev/null
++++ b/authorization/rbac.py
+@@ -0,0 +1,50 @@
++from enum import Enum
++from audit_logger import log_action
++
++class Role(Enum):
++    ADMIN = "admin"
++    MANAGER = "manager"
++    USER = "user"
++
++class PermissionEngine:
++    PERMISSIONS = {
++        Role.ADMIN: ["*"],  # Full access
++        Role.MANAGER: ["read", "write:team", "manage:team"],
++        Role.USER: ["read", "write:own"],
++    }
++
++    def check_permission(self, user, resource, action):
++        """Check if user has permission"""
++        user_role = user.role
++        allowed = self.PERMISSIONS.get(user_role, [])
++
++        if "*" in allowed:
++            return True
++
++        if action == "read":
++            return "read" in allowed
++
++        if action.startswith("write"):
++            return any(p.startswith("write") for p in allowed)
++
++        return False
++
++    def update_permission(self, user_id, new_role, admin_id):
++        """Update user role and log change"""
++        user = User.query.get(user_id)
++        old_role = user.role
++
++        user.role = new_role
++        user.save()
++
++        log_action(
++            admin_id,
++            'permission_change',
++            f"Changed {user_id} from {old_role} to {new_role}"
++        )
++        return True
+
+diff --git a/requirements.txt b/requirements.txt
+@@ -14,6 +14,7 @@
+ werkzeug==3.0.0
+ ua-parser==0.16.1
++enum34==1.1.10
+ pytest==9.0.3
+ httpx==0.28.1
+ pytest-asyncio==1.4.0
+

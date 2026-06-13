@@ -1,0 +1,106 @@
+{
+  "info": {
+    "name": "AI QA Gatekeeper",
+    "description": "API collection for AI QA Gatekeeper - Automated test blueprint generation and PR analysis",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Generate Blueprint",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"User Authentication Feature\",\n  \"description\": \"Implement OAuth 2.0 authentication with Google and GitHub providers. Users should be able to login, logout, and manage sessions. Support remember-me functionality.\",\n  \"acceptance_criteria\": \"1. Users can login with Google/GitHub\\n2. Sessions persist for 24 hours\\n3. Logout clears session\\n4. Remember-me extends session to 30 days\\n5. Password reset works via email\"\n}"
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/generate-blueprint",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "generate-blueprint"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Analyze PR",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pr_title\": \"Fix: OTP validation in password reset flow\",\n  \"pr_description\": \"This PR fixes the OTP validation logic that was allowing expired OTPs. Also improves error messages.\",\n  \"diff\": \"--- a/auth.py\\n+++ b/auth.py\\n@@ -45,7 +45,7 @@\\n def validate_otp(otp, user_id):\\n     stored_otp = cache.get(f'otp_{user_id}')\\n-    if otp == stored_otp:\\n+    if otp == stored_otp and not is_expired(stored_otp):\\n         return True\\n     return False\",\n  \"blueprint\": {\n    \"blueprint_id\": \"bp-001\",\n    \"tests\": [\n      {\n        \"id\": \"T1\",\n        \"title\": \"Valid OTP flow\",\n        \"type\": \"UT\",\n        \"priority\": \"high\",\n        \"steps\": [\"request reset\", \"receive otp\", \"submit otp\"],\n        \"expected\": \"password reset success\",\n        \"automation_hint\": \"unit test for otp validation\"\n      },\n      {\n        \"id\": \"T2\",\n        \"title\": \"OTP expiry\",\n        \"type\": \"IT\",\n        \"priority\": \"high\",\n        \"steps\": [\"request reset\", \"wait 11 minutes\", \"submit otp\"],\n        \"expected\": \"otp expired\",\n        \"automation_hint\": \"integration test with time simulation\"\n      }\n    ],\n    \"summary\": \"Generated blueprint stub\"\n  }\n}"
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/analyze-pr",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "analyze-pr"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Simple Blueprint - Feature Toggle\",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Feature Toggle System\",\n  \"description\": \"Implement a feature flag system that allows enabling/disabling features dynamically without deployment.\",\n  \"acceptance_criteria\": \"1. Create feature flags in database\\n2. Toggle flags via admin panel\\n3. App respects feature flags\\n4. Cache flags for performance\"\n}"
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/generate-blueprint",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "generate-blueprint"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Simple PR Analysis with minimal diff\",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pr_title\": \"Add logging to authentication module\",\n  \"pr_description\": \"Added comprehensive logging for authentication events to help with debugging and monitoring.\",\n  \"diff\": \"--- a/logging.py\\n+++ b/logging.py\\n@@ -1,5 +1,8 @@\\n import logging\\n import json\\n+# Add audit logging\\n+def log_auth_event(event_type, user_id):\\n+    logging.info(f'Auth event: {event_type} for user {user_id}')\",\n  \"blueprint\": {\n    \"blueprint_id\": \"bp-001\",\n    \"tests\": [\n      {\"id\": \"T1\", \"title\": \"Valid OTP flow\", \"type\": \"UT\", \"priority\": \"high\"},\n      {\"id\": \"T2\", \"title\": \"OTP expiry\", \"type\": \"IT\", \"priority\": \"high\"}\n    ]\n  }\n}"
+        },
+        "url": {
+          "raw": "http://127.0.0.1:8000/api/analyze-pr",
+          "protocol": "http",
+          "host": ["127", "0", "0", "1"],
+          "port": "8000",
+          "path": ["api", "analyze-pr"]
+        }
+      },
+      "response": []
+    }
+  ]
+}
+
