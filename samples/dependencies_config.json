@@ -1,0 +1,211 @@
+{
+  "project": "AI QA Gatekeeper - Demo Features",
+  "version": "1.0.0",
+  "dependencies": {
+    "core": {
+      "description": "Core framework dependencies",
+      "packages": [
+        "fastapi==0.136.3",
+        "uvicorn[standard]==0.49.0",
+        "pydantic==2.13.4",
+        "python-dotenv==1.2.2",
+        "httpx==0.28.1"
+      ]
+    },
+    "feature-001-password-reset": {
+      "description": "Password Reset via Email OTP",
+      "packages": [
+        "python-otp==2.8.0",
+        "redis==5.0.0",
+        "smtplib==3.14"
+      ],
+      "services": [
+        "email-service",
+        "cache-service",
+        "otp-generator"
+      ]
+    },
+    "feature-002-2fa": {
+      "description": "Two-Factor Authentication with App",
+      "packages": [
+        "pyotp==2.9.0",
+        "qrcode==7.4.2",
+        "pillow==10.0.0",
+        "twilio==8.10.0"
+      ],
+      "services": [
+        "totp-library",
+        "qr-code-generator",
+        "sms-service",
+        "backup-code-service"
+      ]
+    },
+    "feature-003-profile": {
+      "description": "User Profile Management",
+      "packages": [
+        "werkzeug==3.0.0",
+        "pillow==10.0.0",
+        "python-magic==0.4.27"
+      ],
+      "services": [
+        "file-upload-service",
+        "email-validation",
+        "audit-logger",
+        "storage-service"
+      ]
+    },
+    "feature-004-sessions": {
+      "description": "Session Management",
+      "packages": [
+        "ua-parser==0.16.1",
+        "python-geoip==1.2",
+        "redis==5.0.0"
+      ],
+      "services": [
+        "session-store",
+        "activity-logger",
+        "device-fingerprinting",
+        "anomaly-detector"
+      ]
+    },
+    "feature-005-rbac": {
+      "description": "Role-Based Access Control",
+      "packages": [
+        "enum34==1.1.10",
+        "sqlalchemy==2.0.20"
+      ],
+      "services": [
+        "permission-engine",
+        "role-service",
+        "audit-logger"
+      ]
+    },
+    "feature-006-rate-limiting": {
+      "description": "API Rate Limiting",
+      "packages": [
+        "slowapi==0.1.9",
+        "redis==5.0.0"
+      ],
+      "services": [
+        "rate-limiter",
+        "redis-cache",
+        "ip-handler"
+      ]
+    },
+    "feature-007-notifications": {
+      "description": "Notification System",
+      "packages": [
+        "celery==5.3.1",
+        "twilio==8.10.0",
+        "firebase-admin==6.2.0"
+      ],
+      "services": [
+        "email-service",
+        "sms-service",
+        "push-service",
+        "notification-queue"
+      ]
+    },
+    "feature-008-gdpr": {
+      "description": "Data Export & Privacy",
+      "packages": [
+        "pandas==2.0.3",
+        "openpyxl==3.1.2",
+        "boto3==1.28.0"
+      ],
+      "services": [
+        "export-service",
+        "gdpr-service",
+        "archive-storage"
+      ]
+    },
+    "feature-009-search": {
+      "description": "Search & Filtering",
+      "packages": [
+        "elasticsearch==8.9.0",
+        "whoosh==2.7.4"
+      ],
+      "services": [
+        "search-engine",
+        "database-indexing",
+        "cache-service"
+      ]
+    },
+    "feature-010-audit": {
+      "description": "Audit Logging & Compliance",
+      "packages": [
+        "python-json-logger==2.0.7",
+        "elasticsearch==8.9.0"
+      ],
+      "services": [
+        "audit-logger",
+        "log-storage",
+        "timestamp-service"
+      ]
+    },
+    "testing": {
+      "description": "Testing and QA tools",
+      "packages": [
+        "pytest==9.0.3",
+        "pytest-asyncio==1.4.0",
+        "pytest-cov==4.1.0",
+        "pytest-mock==3.11.1",
+        "faker==19.0.0"
+      ]
+    },
+    "development": {
+      "description": "Development tools",
+      "packages": [
+        "black==26.5.1",
+        "flake8==6.0.0",
+        "isort==5.12.0",
+        "mypy==1.4.1"
+      ]
+    }
+  },
+  "dependency_graph": {
+    "feature-001": ["core", "feature-001-password-reset"],
+    "feature-002": ["core", "feature-002-2fa"],
+    "feature-003": ["core", "feature-003-profile"],
+    "feature-004": ["core", "feature-004-sessions"],
+    "feature-005": ["core", "feature-005-rbac"],
+    "feature-006": ["core", "feature-006-rate-limiting"],
+    "feature-007": ["core", "feature-007-notifications"],
+    "feature-008": ["core", "feature-008-gdpr"],
+    "feature-009": ["core", "feature-009-search"],
+    "feature-010": ["core", "feature-010-audit"]
+  },
+  "total_packages": 52,
+  "source_control_integrations": {
+    "git_hooks": {
+      "pre-commit": "Run black, isort, flake8",
+      "pre-push": "Run pytest with coverage"
+    }
+  },
+  "deployment_environments": {
+    "local": [
+      "core",
+      "testing",
+      "development"
+    ],
+    "staging": [
+      "core",
+      "feature-001-password-reset",
+      "feature-002-2fa",
+      "feature-003-profile",
+      "testing"
+    ],
+    "production": [
+      "core",
+      "feature-001-password-reset",
+      "feature-002-2fa",
+      "feature-003-profile",
+      "feature-004-sessions",
+      "feature-005-rbac",
+      "feature-006-rate-limiting",
+      "feature-007-notifications",
+      "feature-010-audit"
+    ]
+  }
+}
+
